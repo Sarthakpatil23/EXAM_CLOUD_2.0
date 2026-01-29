@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Question Paper Checker Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --primary-hover: #3a56d4;
+            --secondary-color: #f8f9fa;
+            --border-color: #dee2e6;
+            --text-color: #212529;
+            --error-color: #dc3545;
+            --success-color: #28a745;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #f5f7fa;
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+        .sidebar {
+            width: 250px;
+            background-color: white;
+            padding: 20px;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            height: 100vh;
+        }
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            margin-left: 250px;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .nav-menu {
+            list-style: none;
+        }
+        .nav-item {
+            margin-bottom: 10px;
+        }
+        .nav-link {
+            display: block;
+            padding: 12px 15px;
+            color: var(--text-color);
+            text-decoration: none;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+        .nav-link:hover, .nav-link.active {
+            background-color: var(--primary-color);
+            color: white;
+            transform: translateX(5px);
+        }
+        .section {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            transition: transform 0.3s ease;
+        }
+        .section:hover {
+            transform: translateY(-5px);
+        }
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section-title i {
+            font-size: 24px;
+        }
+        .card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        .card-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+        .empty-state i {
+            font-size: 48px;
+            color: #ccc;
+            margin-bottom: 15px;
+        }
+        .empty-state h3 {
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        .empty-state p {
+            font-size: 14px;
+            color: #666;
+        }
+        /* Additional custom styles for question checker */
+        .question-panel, .analysis-panel { display: flex; flex-direction: column; }
+        .question-panel { flex: 2; }
+        .analysis-panel { flex: 1; margin-left: 30px; }
+        .question-container { background: #f8f9fa; border-radius: 10px; box-shadow: 0 2px 8px rgba(67, 97, 238, 0.07); padding: 25px; margin-bottom: 20px; }
+        .question-text { font-size: 1.2rem; font-weight: 600; margin-bottom: 15px; }
+        .options-list { list-style: none; padding: 0; margin-bottom: 20px; }
+        .option-item { background: #fff; border-radius: 6px; padding: 12px 16px; margin-bottom: 10px; border: 1px solid #dee2e6; font-size: 1rem; display: flex; align-items: center; }
+        .option-item.correct-answer { background: #e8f5e9; border-color: #28a745; color: #28a745; font-weight: 600; }
+        .correct-tick { margin-left: auto; color: #28a745; font-size: 1.1rem; }
+        .status-indicator { margin-bottom: 15px; padding: 8px 0; border-radius: 6px; font-weight: 600; text-align: center; font-size: 1rem; background: #f3f3f3; border: 1px solid #dee2e6; }
+        .verified-correct { background: #e3fbe7 !important; color: #28a745 !important; border-color: #28a745 !important; }
+        .needs-correction { background: #ffeaea !important; color: #dc3545 !important; border-color: #dc3545 !important; }
+        .pending-review { background: #f3f3f3 !important; color: #616161 !important; border-color: #dee2e6 !important; }
+        .approval-section { background: #fff; border-radius: 8px; border: 1px solid #dee2e6; padding: 15px; margin-bottom: 10px; }
+        .approval-options { display: flex; gap: 30px; margin-bottom: 10px; }
+        .approval-option input[type="radio"] { accent-color: var(--primary-color); margin-right: 6px; }
+        .remark-box { width: 100%; border-radius: 6px; border: 1px solid #dee2e6; padding: 10px; min-height: 70px; font-size: 1rem; background: #f7fafd; }
+        .navigation-buttons { display: flex; gap: 15px; margin-top: 10px; }
+        .nav-btn { padding: 10px 24px; background: var(--primary-color); color: #fff; border: none; border-radius: 6px; font-weight: 600; font-size: 1rem; transition: background 0.2s; }
+        .nav-btn:hover { background: var(--primary-hover); }
+        .question-analysis { background: #fff; border-radius: 10px; box-shadow: 0 2px 8px rgba(67, 97, 238, 0.07); padding: 20px; margin-bottom: 20px; }
+        .section-header { background: var(--primary-color); color: #fff; padding: 10px; border-radius: 6px; margin-bottom: 15px; text-align: center; font-weight: 600; font-size: 1.1rem; }
+        .question-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+        .question-btn { border: none; border-radius: 6px; font-weight: 600; cursor: pointer; background: #f1f3f6; color: #616161; min-height: 36px; font-size: 1rem; transition: background 0.2s, color 0.2s; }
+        .question-btn:hover, .question-btn:focus { background: #e3f2fd; color: var(--primary-color); }
+        .question-btn.approved { background: #28a745; color: #fff; }
+        .question-btn.rejected { background: #dc3545; color: #fff; }
+        .legend { display: flex; justify-content: center; gap: 18px; margin-top: 18px; }
+        .legend-item { display: flex; align-items: center; gap: 6px; font-size: 1rem; }
+        .legend-color { width: 16px; height: 16px; border-radius: 3px; }
+        .legend-color.verified-correct { background-color: #28a745; }
+        .legend-color.needs-correction { background-color: #dc3545; }
+        .legend-color.pending-review { background-color: #dee2e6; }
+        .summary { background: #f8f9fa; padding: 15px; border-radius: 8px; margin-top: 18px; box-shadow: 0 1px 4px rgba(67, 97, 238, 0.04); border: 1px solid #dee2e6; }
+        .summary h3 { margin-bottom: 10px; text-align: center; color: var(--primary-color); font-size: 1.1rem; font-weight: 700; }
+        .summary-item { display: flex; justify-content: space-between; margin: 6px 0; font-size: 1rem; font-weight: 600; }
+        .resubmitted-notice {
+            background-color: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+        .resubmitted-label {
+            font-weight: 600;
+            color: #856404;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .resubmitted-text {
+            color: #856404;
+        }
+        @media (max-width: 1000px) { .dashboard-container { flex-direction: column; } .main-content { margin-left: 0; padding: 15px; } .analysis-panel { margin-left: 0; } }
+        @media (max-width: 700px) { .main-content, .sidebar { padding: 8px; } .question-container, .question-analysis { padding: 10px; } .summary, .approval-section { padding: 8px; } }
+    </style>
+</head>
+<body>
+<div class="dashboard-container">
+    <div class="sidebar">
+        <div class="logo">ExamCloud</div>
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="#questions" class="nav-link active"><i class="bi bi-list-ol"></i> Questions</a>
+            </li>
+            <li class="nav-item">
+                <a href="#summary" class="nav-link"><i class="bi bi-bar-chart"></i> Summary</a>
+            </li>
+        </ul>
+    </div>
+    <div class="main-content">
+        <div id="questions" class="section">
+            <div class="section-title"><i class="bi bi-list-ol"></i> Question Review - SET {% if selected_exam %}{{ selected_exam.set_name }}{% else %}All{% endif %}</div>
+            <div class="mb-3">
+                <form method="get" class="d-flex align-items-center gap-2">
+                    <select name="exam_id" class="form-select" style="max-width: 250px;">
+                        <option value="">All Exams</option>
+                        {% for exam in exams %}
+                            <option value="{{ exam.id }}" {% if selected_exam == exam.id %}selected{% endif %}>{{ exam.exam_name }} ({{ exam.set_name }})</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                </form>
+            </div>
+            {% if not pending_questions %}
+                <div class="empty-state">
+                    <i class="bi bi-clipboard-x"></i>
+                    <h3>No pending questions available for review.</h3>
+                </div>
+            {% else %}
+            <form method="post" action="{% url 'question_checker' %}{% if selected_exam %}?exam_id={{ selected_exam }}{% endif %}">
+                {% csrf_token %}
+                <div class="d-flex flex-wrap">
+                    <div class="question-panel">
+                        <div class="question-container" id="questionPanel">
+                            <div id="question-data-container" style="display: none;">
+                                {% for q in pending_questions %}
+                                    <input type="hidden" name="question_id" value="{{ q.id }}">
+                                    <input type="hidden" name="remark_{{ q.id }}" id="remark_input_{{ q.id }}" value="">
+                                {% endfor %}
+                            </div>
+                            <div id="resubmittedNotice" class="resubmitted-notice" style="display: none;">
+                                <div class="resubmitted-label">
+                                    <i class="bi bi-exclamation-triangle"></i> This question was previously rejected
+                                </div>
+                                <div class="resubmitted-text" id="previousRejectionRemark"></div>
+                            </div>
+                            <div class="question-text" id="questionText"></div>
+                            <div class="status-indicator pending-review" id="statusIndicator">Pending Review</div>
+                            <div class="options-list" id="optionsList"></div>
+                            <div class="approval-section">
+                                <div class="approval-options">
+                                    <label class="approval-option">
+                                        <input type="radio" name="approval" value="approved" id="approvedRadio">
+                                        <span>Approve Question</span>
+                                    </label>
+                                    <label class="approval-option">
+                                        <input type="radio" name="approval" value="rejected" id="rejectedRadio">
+                                        <span>Reject Question</span>
+                                    </label>
+                                </div>
+                                <textarea class="remark-box" id="remarkBox" name="current_remark" placeholder="Enter correction remarks (required if rejected)" style="display: none;"></textarea>
+                            </div>
+                            <div class="navigation-buttons">
+                                <button type="button" class="nav-btn" id="prevButton">Previous</button>
+                                <button type="button" class="nav-btn" id="nextButton">Next Question</button>
+                                <button type="submit" class="nav-btn" id="submitButton" style="display:none;">Submit Review</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="analysis-panel">
+                        <div class="question-analysis">
+                            <div class="section-header">SET</div>
+                            <div class="question-grid" id="questionGrid">
+                                {% for question in pending_questions %}
+                                    <button type="button" class="question-btn pending" data-question-id="{{ question.id }}">Q{{ forloop.counter }}</button>
+                                {% endfor %}
+                            </div>
+                            <div class="legend">
+                                <div class="legend-item">
+                                    <div class="legend-color verified-correct"></div>
+                                    <span>Approved</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="legend-color needs-correction"></div>
+                                    <span>Rejected</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="legend-color pending-review"></div>
+                                    <span>Pending</span>
+                                </div>
+                            </div>
+                            <div class="summary">
+                                <h3>Review Summary</h3>
+                                <div class="summary-item">
+                                    <span>Approved</span>
+                                    <span id="approvedCount">0</span>
+                                </div>
+                                <div class="summary-item">
+                                    <span>Rejected</span>
+                                    <span id="rejectedCount">0</span>
+                                </div>
+                                <div class="summary-item">
+                                    <span>Pending</span>
+                                    <span id="pendingCount">{{ pending_questions.count }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const questions = JSON.parse('{{ questions_json|safe }}');
+        if (!questions || questions.length === 0) return;
+
+        let currentQuestionIndex = 0;
+
+        const questionDataContainer = document.getElementById('question-data-container');
+        const questionText = document.getElementById('questionText');
+        const optionsList = document.getElementById('optionsList');
+        const statusIndicator = document.getElementById('statusIndicator');
+        const questionGrid = document.getElementById('questionGrid');
+        const nextButton = document.getElementById('nextButton');
+        const prevButton = document.getElementById('prevButton');
+        const submitButton = document.getElementById('submitButton');
+        const approvedRadio = document.getElementById('approvedRadio');
+        const rejectedRadio = document.getElementById('rejectedRadio');
+        const remarkBox = document.getElementById('remarkBox');
+        const questionButtons = document.querySelectorAll('.question-btn');
+        const approvedCountSpan = document.getElementById('approvedCount');
+        const rejectedCountSpan = document.getElementById('rejectedCount');
+        const pendingCountSpan = document.getElementById('pendingCount');
+
+        let reviewStates = {};
+
+        function loadQuestion(index) {
+            currentQuestionIndex = index;
+            const question = questions[currentQuestionIndex];
+            const questionId = question.pk;
+
+            // Show resubmitted notice if applicable
+            const resubmittedNotice = document.getElementById('resubmittedNotice');
+            const previousRemarkEl = document.getElementById('previousRejectionRemark');
+            
+            if (question.fields.is_resubmitted && question.fields.rejection_remark) {
+                previousRemarkEl.textContent = `Previous rejection reason: ${question.fields.rejection_remark}`;
+                resubmittedNotice.style.display = 'block';
+            } else {
+                resubmittedNotice.style.display = 'none';
+            }
+
+            questionText.textContent = `Q${currentQuestionIndex + 1}. ${question.fields.question_text}`;
+
+            optionsList.innerHTML = '';
+            const options = [question.fields.option1, question.fields.option2, question.fields.option3, question.fields.option4];
+            const correctOptions = question.fields.correct_options.split(',').map(s => s.trim()).filter(Boolean).map(Number);
+
+            options.forEach((option, i) => {
+                const optionItem = document.createElement('div');
+                const isCorrect = correctOptions.includes(i + 1);
+                optionItem.className = `option-item ${isCorrect ? 'correct-answer' : ''}`;
+                optionItem.innerHTML = `<span>${option}</span> ${isCorrect ? '<span class="correct-tick">✓ Correct</span>' : ''}`;
+                optionsList.appendChild(optionItem);
+            });
+            
+            const state = reviewStates[questionId] || 'pending';
+            approvedRadio.checked = state === 'approved';
+            rejectedRadio.checked = state === 'rejected';
+            remarkBox.style.display = state === 'rejected' ? 'block' : 'none';
+            remarkBox.value = state === 'rejected' ? (reviewStates[`remark_${questionId}`] || '') : '';
+
+            updateNavButtons();
+            updateStatusIndicator(state);
+    }
+
+        function updateNavButtons() {
+            prevButton.style.display = currentQuestionIndex > 0 ? 'inline-block' : 'none';
+            nextButton.style.display = currentQuestionIndex < questions.length - 1 ? 'inline-block' : 'none';
+            submitButton.style.display = currentQuestionIndex === questions.length - 1 ? 'inline-block' : 'none';
+        }
+
+        function handleApprovalChange() {
+            const questionId = questions[currentQuestionIndex].pk;
+            const status = approvedRadio.checked ? 'approved' : 'rejected';
+            reviewStates[questionId] = status;
+
+            if (status === 'rejected') {
+                remarkBox.style.display = 'block';
+            } else {
+                remarkBox.style.display = 'none';
+                delete reviewStates[`remark_${questionId}`];
+            }
+            
+            updateGridButton(questionId, status);
+            updateStatusIndicator(status);
+            updateSummary();
+            updateHiddenInputs();
+        }
+
+        function updateGridButton(questionId, status) {
+            const btn = document.querySelector(`.question-btn[data-question-id="${questionId}"]`);
+            if(btn) {
+                btn.classList.remove('pending', 'approved', 'rejected');
+                btn.classList.add(status);
+            }
+        }
+
+        function updateStatusIndicator(status) {
+            statusIndicator.textContent = status.charAt(0).toUpperCase() + status.slice(1);
+            statusIndicator.className = 'status-indicator';
+            if (status === 'approved') statusIndicator.classList.add('verified-correct');
+            else if (status === 'rejected') statusIndicator.classList.add('needs-correction');
+            else statusIndicator.classList.add('pending-review');
+        }
+
+        function updateSummary() {
+            let approved = 0, rejected = 0;
+            Object.values(reviewStates).forEach(s => {
+                if (s === 'approved') approved++;
+                else if (s === 'rejected') rejected++;
+            });
+            approvedCountSpan.textContent = approved;
+            rejectedCountSpan.textContent = rejected;
+            pendingCountSpan.textContent = questions.length - approved - rejected;
+        }
+        
+        function updateHiddenInputs() {
+            // Remove existing approval inputs and remark inputs
+            document.querySelectorAll('input[name="approved_questions"]').forEach(el => el.remove());
+            document.querySelectorAll('input[name^="remark_"]').forEach(el => el.remove());
+            
+            // Add inputs for currently approved questions
+            for (const [qId, status] of Object.entries(reviewStates)) {
+                if (status === 'approved') {
+                    const input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = 'approved_questions';
+                    input.value = qId;
+                    questionDataContainer.appendChild(input);
+                }
+            }
+            
+            // Add remark inputs for rejected questions
+            for (const [key, value] of Object.entries(reviewStates)) {
+                if (key.startsWith('remark_') && value) {
+                    const input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = key;
+                    input.value = value;
+                    questionDataContainer.appendChild(input);
+                }
+            }
+        }
+        
+        questionButtons.forEach((btn, index) => {
+            btn.addEventListener('click', () => loadQuestion(index));
+    });
+
+        nextButton.addEventListener('click', () => {
+            if (currentQuestionIndex < questions.length - 1) loadQuestion(currentQuestionIndex + 1);
+        });
+
+        prevButton.addEventListener('click', () => {
+            if (currentQuestionIndex > 0) loadQuestion(currentQuestionIndex - 1);
+        });
+
+        approvedRadio.addEventListener('change', handleApprovalChange);
+        rejectedRadio.addEventListener('change', handleApprovalChange);
+        remarkBox.addEventListener('input', () => {
+            const questionId = questions[currentQuestionIndex].pk;
+            reviewStates[`remark_${questionId}`] = remarkBox.value;
+            // Update the hidden input for this question's remark
+            const hiddenInput = document.getElementById(`remark_input_${questionId}`);
+            if (hiddenInput) {
+                hiddenInput.value = remarkBox.value;
+                console.log(`Updated remark for question ${questionId}: ${remarkBox.value}`);
+            }
+        });
+
+        // Handle form submission - ensure all remarks are included
+        document.querySelector('form').addEventListener('submit', function(e) {
+            // Save current question's remark before submitting
+            const currentQuestionId = questions[currentQuestionIndex].pk;
+            const currentRemark = remarkBox.value;
+            if (currentRemark) {
+                const hiddenInput = document.getElementById(`remark_input_${currentQuestionId}`);
+                if (hiddenInput) {
+                    hiddenInput.value = currentRemark;
+                }
+            }
+            console.log('Form submitting - all hidden remark inputs:', 
+                Array.from(document.querySelectorAll('[name^="remark_"]')).map(inp => ({name: inp.name, value: inp.value})));
+        });
+
+        loadQuestion(0);
+        updateSummary();
+    });
+</script>
+</body>
+</html>

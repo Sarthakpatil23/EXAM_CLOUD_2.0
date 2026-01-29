@@ -1,0 +1,36 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login</title>
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<body>
+  <div class="container" style="max-width:420px;margin:40px auto;padding:24px;border:1px solid #ddd;border-radius:8px;">
+    <h2 style="margin-bottom:16px;">Sign In</h2>
+
+    {% if messages %}
+      <ul>
+        {% for message in messages %}
+          <li style="color:{% if message.tags == 'error' %}#b00020{% else %}#0b6{% endif %};">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    <form method="post" action="">
+      {% csrf_token %}
+      <div style="margin-bottom:12px;">
+        <label for="username">Username</label><br>
+        <input id="username" name="username" type="text" required style="width:100%;padding:8px;">
+      </div>
+      <div style="margin-bottom:16px;">
+        <label for="password">Password</label><br>
+        <input id="password" name="password" type="password" required style="width:100%;padding:8px;">
+      </div>
+      <button type="submit" style="width:100%;padding:10px;background:#1976d2;color:white;border:none;border-radius:4px;">Login</button>
+    </form>
+  </div>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Run Flutter App",
+			"type": "shell",
+			"command": "cd student_app && flutter run",
+			"isBackground": false,
+			"group": "build"
+		}
+	]
+}

@@ -1,0 +1,39 @@
+{
+    "user": "unknown_user",
+    "exam_id": 4,
+    "submitted_at": "2025-12-04T15:27:33.621019",
+    "questions": [
+        {
+            "question_id": 5,
+            "section": "A",
+            "question_text": "4+4",
+            "options": [
+                "8",
+                "7",
+                "5",
+                "6"
+            ],
+            "selected_option": "A",
+            "correct_option": null,
+            "correct_options": "1",
+            "is_reviewed": false,
+            "is_answered": true
+        },
+        {
+            "question_id": 6,
+            "section": "A",
+            "question_text": "7*7",
+            "options": [
+                "22",
+                "67",
+                "049",
+                "21"
+            ],
+            "selected_option": "C",
+            "correct_option": 3,
+            "correct_options": "3",
+            "is_reviewed": false,
+            "is_answered": true
+        }
+    ]
+}

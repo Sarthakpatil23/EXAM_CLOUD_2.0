@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExamCloud - Section A</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        :root {
+            --primary-color: #00A3E0;
+            --secondary-color: #0056B3;
+            --success-color: #4CAF50;
+            --warning-color: #FF4757;
+            --review-color: #E056FD;
+            --background-color: #f5f6fa;
+        }
+
+        body {
+            background-color: var(--background-color);
+            min-height: 100vh;
+            padding-bottom: 2rem;
+        }
+
+        /* Header Styles */
+        .header {
+            background: var(--primary-color);
+            color: white;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .student-profile {
+    /* position: fixed; */
+    top: 0;
+    width: 100%;
+    background-color: grey; /* Grey background */
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    z-index: 1000;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.student-profile img {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    margin-right: 10px;
+}
+
+.student-info h3,
+.student-info p {
+    margin: 0;
+    font-size: 14px;
+}
+
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .timer {
+            font-size: 1rem;
+            font-weight: bold;
+            color: red;
+        }
+
+        /* Question Container */
+        .question-container {
+            background: white;
+            padding: 1.5rem;
+            margin: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .options-list {
+            list-style: none;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem;
+            margin: 0.5rem 0;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .option-item:hover {
+            background: #e0d8d9;
+        }
+
+        /* Navigation Buttons */
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin: 1rem;
+            padding: 0 1rem;
+            gap: 0.5rem;
+        }
+
+        .nav-btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            background: var(--secondary-color);
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .review-btn {
+            background: var(--review-color);
+        }
+
+        /* Question Analysis Grid */
+        .question-analysis {
+            padding: 1rem;
+            background: white;
+            margin: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .section-header {
+            background: var(--primary-color);
+            color: white;
+            padding: 0.75rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .grid-container {
+            max-height: 200px;
+            overflow-y: auto;
+            margin-bottom: 1rem;
+            padding: 0.5rem;
+            border-radius: 6px;
+            background: var(--background-color);
+        }
+
+        .question-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 0.5rem;
+        }
+
+        .question-btn {
+            padding: 0.75rem 0.5rem 1.5rem;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            background: white;
+            color: #333;
+            position: relative;
+        }
+
+        .question-btn.attempted {
+            background: var(--success-color);
+            color: white;
+            border: none;
+        }
+
+        .question-btn.not-answered {
+            background: var(--warning-color);
+            color: white;
+            border: none;
+        }
+
+        .question-btn.marked-review {
+            background: var(--review-color);
+            color: white;
+            border: none;
+        }
+
+        .question-btn.marked-review.answered::after {
+            content: "✓";
+            position: absolute;
+            bottom: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.8rem;
+            color: white;
+        }
+
+        /* Scrollbar Styling */
+        .grid-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .grid-container::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+
+        .grid-container::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 4px;
+        }
+
+        .grid-container::-webkit-scrollbar-thumb:hover {
+            background: var(--secondary-color);
+        }
+
+        /* Legend */
+        .legend {
+            display: flex;
+            justify-content: space-around;
+            margin: 1rem 0;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .legend-item {
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            color: #333;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: white;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+
+        .legend-color.not-answered {
+            background: var(--warning-color);
+        }
+
+        .legend-color.marked-review {
+            background: var(--review-color);
+        }
+
+        .legend-color.attempted {
+            background: var(--success-color);
+        }
+
+        /* Summary Section */
+        .summary {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+        }
+
+        .summary h3 {
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 0.5rem 0;
+            padding: 0.5rem 0;
+        }
+
+        @media (max-width: 768px) {
+            .question-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .legend {
+                flex-direction: column;
+            }
+
+            .legend-item {
+                width: 100%;
+                text-align: center;
+            }
+        }
+
+        /* Submit Warning Dialog */
+        .dialog-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .dialog-box {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .warning-icon {
+            color: #FFA500;
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .dialog-message {
+            margin: 1rem 0;
+            font-size: 1.1rem;
+            color: #333;
+        }
+
+        .dialog-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .dialog-btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .submit-btn {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .back-btn {
+            background: var(--warning-color);
+            color: white;
+        }
+
+        /* Success Message */
+        .success-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(76, 175, 80, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .success-box {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .success-icon {
+            color: var(--success-color);
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .success-message {
+            margin: 1rem 0;
+            font-size: 1.2rem;
+            color: #333;
+        }
+
+        .registration-info {
+            margin-top: 1rem;
+            padding: 0.5rem;
+            background: #f8f9fa;
+            border-radius: 4px;
+            font-weight: bold;
+            color: #666;
+        }
+
+        /* Section Navigation */
+        .section-nav {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin: 1rem;
+        }
+
+        .section-btn {
+            padding: 0.75rem 2rem;
+            border: none;
+            border-radius: 6px;
+            background: white;
+            color: var(--primary-color);
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .section-btn.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .section-btn:hover:not(.active) {
+            background: #f0f0f0;
+        }
+    </style>
+</head>
+<body>
+    <div class="student-profile">
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR2iXuGwUqwQRQjXqylP192xoGtXrS9TSdU3g&s" alt="Student Profile">
+        <div class="student-info">
+            <h3>{{ username }}</h3>
+            <p>Registration No.: 123456</p>
+        </div>
+    </div>
+
+    <div class="section-nav">
+        <button class="section-btn active" onclick="switchSection('A')">SECTION A</button>
+        <button class="section-btn" onclick="switchSection('B')">SECTION B</button>
+    </div>
+
+    <div class="header">
+        <div class="section-title">SECTION A</div>
+        <div id="question-header-name" style="margin-left:auto; font-weight:bold;"></div>
+    </div>
+
+    <div class="question-container" id="questionPanel">
+        <div class="question-text"></div>
+        <div class="options-list">
+            <label class="option-item">
+                <input type="radio" name="answer" value="A">
+                <span></span>
+            </label>
+            <label class="option-item">
+                <input type="radio" name="answer" value="B">
+                <span></span>
+            </label>
+            <label class="option-item">
+                <input type="radio" name="answer" value="C">
+                <span></span>
+            </label>
+            <label class="option-item">
+                <input type="radio" name="answer" value="D">
+                <span></span>
+            </label>
+        </div>
+    </div>
+
+    <div class="navigation-buttons">
+        <button class="nav-btn" id="prev-btn">Previous</button>
+        <button class="nav-btn review-btn" id="review-btn">Mark as review</button>
+        <button class="nav-btn" id="clear-btn">Clear</button>
+        <button class="nav-btn" id="next-btn">Next</button>
+    </div>
+
+    <div class="question-analysis">
+        <div class="section-header">SECTION A</div>
+        <div class="grid-container">
+            <div class="question-grid" id="question-grid">
+                <!-- Dynamic question buttons will be inserted here -->
+            </div>
+        </div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color not-answered"></div>
+                <span>NOT ANSWERED</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color marked-review"></div>
+                <span>MARKED AS REVIEW</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color attempted"></div>
+                <span>ATTEMPTED</span>
+            </div>
+        </div>
+
+        <div class="summary">
+            <h3>Summary:</h3>
+            <div class="summary-item">
+                <span>Attempted</span>
+                <span id="attemptedCount">0</span>
+            </div>
+            <div class="summary-item">
+                <span>Not Answered</span>
+                <span id="notAnsweredCount">0</span>
+            </div>
+            <div class="summary-item">
+                <span>Marked as Review</span>
+                <span id="reviewCount">0</span>
+            </div>
+            <div class="summary-item">
+                <span>Not Visited</span>
+                <span id="notVisitedCount">15</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="dialog-overlay" id="submitDialog">
+        <div class="dialog-box">
+            <div class="warning-icon">⚠️</div>
+            <div class="dialog-message">
+                You are trying to submit your paper. Once submitted, you cannot change the responses.
+            </div>
+            <div class="dialog-buttons">
+                <button class="dialog-btn submit-btn" onclick="submitExam()">Submit</button>
+                <button class="dialog-btn back-btn" onclick="hideSubmitDialog()">Back to Exam</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="success-overlay" id="successMessage">
+        <div class="success-box">
+            <div class="success-icon">✔️</div>
+            <div class="success-message">
+                Exam Submitted Successfully!
+            </div>
+            <div class="registration-info">
+                Registration No.: <span id="successRegNo">XXX1728</span>
+            </div>
+        </div>
+    </div>
+
+    <script id="questions-data" type="application/json">{{ questions_json|safe }}</script>
+    <script id="answers-data" type="application/json">{{ answers_json|safe }}</script>
+    <script id="review-data" type="application/json">{{ review_json|safe }}</script>
+    <script>
+        // Parse data from Django
+        const allQuestions = JSON.parse(document.getElementById('questions-data').textContent);
+        let answers = JSON.parse(document.getElementById('answers-data').textContent);
+        let review = JSON.parse(document.getElementById('review-data').textContent);
+        let currentSection = 'A';
+        let currentQuestionIndex = 0; // index in filteredQuestions
+        // Get exam_id from Django context
+        const examId = {{ exam_id|default:'null' }};
+
+        function getFilteredQuestions() {
+            return allQuestions.filter(q => q.section === currentSection);
+        }
+
+        function renderQuestionGrid() {
+            const filteredQuestions = getFilteredQuestions();
+            const grid = document.getElementById('question-grid');
+            grid.innerHTML = '';
+            for (let i = 0; i < filteredQuestions.length; i++) {
+                const qNum = i + 1;
+                let status = '';
+                const qId = filteredQuestions[i].id;
+                if (answers[qId]) {
+                    status = 'attempted';
+                } else if (review.includes(qId)) {
+                    status = 'marked-review';
+                } else if (i < currentQuestionIndex) {
+                    status = 'not-answered';
+                }
+                const btn = document.createElement('button');
+                btn.className = 'question-btn' + (status ? ' ' + status : '');
+                btn.textContent = 'Q' + qNum;
+                btn.onclick = function() {
+                    currentQuestionIndex = i;
+                    updateUI();
+                };
+                grid.appendChild(btn);
+            }
+        }
+
+        function updateSummary() {
+            const filteredQuestions = getFilteredQuestions();
+            let attempted = 0, notAnswered = 0, markedReview = 0, notVisited = 0;
+            for (let i = 0; i < filteredQuestions.length; i++) {
+                const qId = filteredQuestions[i].id;
+                if (answers[qId]) attempted++;
+                else if (review.includes(qId)) markedReview++;
+                else if (i < currentQuestionIndex) notAnswered++;
+                else notVisited++;
+            }
+            document.getElementById('attemptedCount').textContent = attempted;
+            document.getElementById('notAnsweredCount').textContent = notAnswered;
+            document.getElementById('reviewCount').textContent = markedReview;
+            document.getElementById('notVisitedCount').textContent = notVisited;
+        }
+
+        function updateUI() {
+            const filteredQuestions = getFilteredQuestions();
+            const currentQuestionData = filteredQuestions[currentQuestionIndex] || {
+                text: "No question available",
+                options: ["", "", "", ""]
+            };
+            document.querySelector('.question-text').textContent =
+                `Q${currentQuestionIndex + 1}. ${currentQuestionData.text}`;
+            // Set question name in header
+            document.getElementById('question-header-name').textContent = currentQuestionData.text;
+            // Update options
+            const optionElements = document.querySelectorAll('.option-item span');
+            currentQuestionData.options.forEach((option, index) => {
+                optionElements[index].textContent = option;
+            });
+            // Set checked radio if answered
+            document.querySelectorAll('input[type="radio"]').forEach((radio, idx) => {
+                radio.checked = (answers[currentQuestionData.id] == String.fromCharCode(65 + idx));
+            });
+            document.getElementById('prev-btn').disabled = currentQuestionIndex === 0;
+            const nextButton = document.getElementById('next-btn');
+
+            // Determine if on last question of Section A or B
+            const isSectionA = currentSection === 'A';
+            const isSectionB = currentSection === 'B';
+            const sectionAQuestions = allQuestions.filter(q => q.section === 'A');
+            const sectionBQuestions = allQuestions.filter(q => q.section === 'B');
+            const isLastA = isSectionA && (currentQuestionIndex === sectionAQuestions.length - 1);
+            const isLastB = isSectionB && (currentQuestionIndex === sectionBQuestions.length - 1);
+
+            if (isLastA) {
+                nextButton.textContent = 'NEXT';
+                nextButton.onclick = function() {
+                    // Switch to Section B, first question
+                    currentSection = 'B';
+                    currentQuestionIndex = 0;
+                    document.querySelectorAll('.section-btn').forEach(b => b.classList.remove('active'));
+                    document.querySelector('.section-btn:last-child').classList.add('active');
+                    document.querySelector('.section-title').textContent = `SECTION B`;
+                    document.querySelector('.section-header').textContent = `SECTION B`;
+                    updateUI();
+                };
+            } else if (isLastB) {
+                nextButton.textContent = 'SUBMIT';
+                nextButton.onclick = showSubmitDialog;
+            } else {
+                nextButton.textContent = 'NEXT';
+                nextButton.onclick = nextQuestion;
+            }
+            renderQuestionGrid();
+            updateSummary();
+        }
+
+        function nextQuestion() {
+            const filteredQuestions = getFilteredQuestions();
+            if (currentQuestionIndex < filteredQuestions.length - 1) {
+                currentQuestionIndex++;
+                updateUI();
+            }
+        }
+
+        function previousQuestion() {
+            if (currentSection === 'B' && currentQuestionIndex === 0) {
+                // Go to last question of Section A
+                currentSection = 'A';
+                const sectionAQuestions = allQuestions.filter(q => q.section === 'A');
+                currentQuestionIndex = sectionAQuestions.length - 1;
+                document.querySelectorAll('.section-btn').forEach(b => b.classList.remove('active'));
+                document.querySelector('.section-btn:first-child').classList.add('active');
+                document.querySelector('.section-title').textContent = `SECTION A`;
+                document.querySelector('.section-header').textContent = `SECTION A`;
+                updateUI();
+            } else if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                updateUI();
+            }
+        }
+
+        function handleAnswerSelection(e) {
+            const filteredQuestions = getFilteredQuestions();
+            const currentQuestionData = filteredQuestions[currentQuestionIndex];
+            const value = e.target.value;
+            answers[currentQuestionData.id] = value;
+            updateUI();
+        }
+
+        function markForReview() {
+            const filteredQuestions = getFilteredQuestions();
+            const currentQuestionData = filteredQuestions[currentQuestionIndex];
+            if (!review.includes(currentQuestionData.id)) {
+                review.push(currentQuestionData.id);
+            }
+            updateUI();
+        }
+
+        function showSubmitDialog() {
+            document.getElementById('submitDialog').style.display = 'flex';
+        }
+
+        function hideSubmitDialog() {
+            document.getElementById('submitDialog').style.display = 'none';
+        }
+
+        function submitExam() {
+            hideSubmitDialog();
+            
+            // Ensure we have all questions in the answers object, even if unanswered
+            const currentAnswers = Object.assign({}, answers);  // Create a copy of current answers
+            
+            // Add all questions to the answers object, using null for unanswered questions
+            allQuestions.forEach(question => {
+                if (!(question.id in currentAnswers)) {
+                    currentAnswers[question.id] = null;
+                }
+            });
+            
+            // Send answers, review, and exam_id to backend
+            fetch('/submit_exam/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': (document.querySelector('[name=csrfmiddlewaretoken]') || {}).value || ''
+                },
+                body: JSON.stringify({
+                    answers: currentAnswers,
+                    review: review,
+                    exam_id: examId
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    document.getElementById('successMessage').style.display = 'flex';
+                    // Disable all interaction
+                    document.querySelectorAll('button, input').forEach(element => {
+                        element.disabled = true;
+                    });
+                } else {
+                    alert(data.message || 'There was an error submitting your exam.');
+                }
+            })
+            .catch(() => {
+                alert('There was an error submitting your exam.');
+            });
+        }
+
+        function clearAnswer() {
+            const filteredQuestions = getFilteredQuestions();
+            const currentQuestionData = filteredQuestions[currentQuestionIndex];
+            delete answers[currentQuestionData.id];
+            // Uncheck all radio buttons
+            document.querySelectorAll('input[type="radio"]').forEach(radio => {
+                radio.checked = false;
+            });
+            updateUI();
+        }
+
+        document.querySelectorAll('.section-btn').forEach(btn => {
+            btn.onclick = function() {
+                const section = btn.textContent.trim().slice(-1); // 'A' or 'B'
+                currentSection = section;
+                currentQuestionIndex = 0;
+                document.querySelectorAll('.section-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                document.querySelector('.section-title').textContent = `SECTION ${section}`;
+                document.querySelector('.section-header').textContent = `SECTION ${section}`;
+                updateUI();
+            };
+        });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('prev-btn').onclick = previousQuestion;
+            document.getElementById('next-btn').onclick = nextQuestion;
+            document.getElementById('review-btn').onclick = markForReview;
+            document.getElementById('clear-btn').onclick = clearAnswer;
+            document.querySelectorAll('input[type="radio"]').forEach(radio => {
+                radio.addEventListener('change', handleAnswerSelection);
+            });
+            updateUI();
+        });
+    </script>
+</body>
+</html>

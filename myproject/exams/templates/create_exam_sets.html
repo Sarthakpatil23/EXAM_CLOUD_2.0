@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Exam - Select Sets</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --primary-hover: #3a56d4;
+            --secondary-color: #f8f9fa;
+            --border-color: #dee2e6;
+            --text-color: #212529;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 50px auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .card-header h2 {
+            margin: 0;
+            font-weight: 600;
+            font-size: 24px;
+        }
+
+        .card-header p {
+            margin: 10px 0 0 0;
+            opacity: 0.9;
+            font-size: 16px;
+        }
+
+        .card-body {
+            padding: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--text-color);
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .form-control {
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 12px 15px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(67, 97, 238, 0.25);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
+            border: none;
+            border-radius: 10px;
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(67, 97, 238, 0.3);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .step {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #e9ecef;
+            color: #6c757d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            margin: 0 10px;
+            transition: all 0.3s ease;
+        }
+
+        .step.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .step.completed {
+            background: #28a745;
+            color: white;
+        }
+
+        .sets-container {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .set-item {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .set-item:hover {
+            background: #e9ecef;
+            transform: translateY(-2px);
+        }
+
+        .set-item.selected {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+
+        .set-checkbox {
+            margin-right: 10px;
+            transform: scale(1.2);
+        }
+
+        .set-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .set-name {
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        .set-count {
+            color: #6c757d;
+            font-size: 14px;
+        }
+
+        .summary-box {
+            background: #e3f2fd;
+            border: 1px solid #2196f3;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .summary-title {
+            font-weight: 600;
+            color: #1976d2;
+            margin-bottom: 10px;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="card-header">
+                <h2><i class="bi bi-collection"></i> Select Question Sets</h2>
+                <p>Step 2: Choose approved sets and specify questions per set</p>
+            </div>
+            <div class="card-body">
+                <div class="step-indicator">
+                    <div class="step completed">1</div>
+                    <div class="step active">2</div>
+                    <div class="step">3</div>
+                </div>
+
+                {% if form.errors %}
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        Please correct the errors below.
+                    </div>
+                {% endif %}
+
+                <div class="summary-box">
+                    <div class="summary-title">
+                        <i class="bi bi-info-circle"></i> Exam Summary
+                    </div>
+                    <div class="summary-item">
+                        <span>Exam Name:</span>
+                        <span>{{ exam_name }}</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Exam Date:</span>
+                        <span>{{ exam_date }}</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Duration:</span>
+                        <span>{{ duration }} minutes</span>
+                    </div>
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="bi bi-collection"></i> Select Approved Sets
+                        </label>
+                        <div class="sets-container">
+                            {% for set_name in available_sets %}
+                                <div class="set-item">
+                                    <label style="display: flex; align-items: center; margin: 0; cursor: pointer;">
+                                        <input type="checkbox" name="selected_sets" value="{{ set_name }}" class="set-checkbox">
+                                        <div class="set-info">
+                                            <span class="set-name">{{ set_name }}</span>
+                                            <span class="set-count">{{ set_name|length }} questions available</span>
+                                        </div>
+                                    </label>
+                                </div>
+                            {% empty %}
+                                <div class="text-center text-muted">
+                                    <i class="bi bi-inbox" style="font-size: 48px; margin-bottom: 10px;"></i>
+                                    <p>No approved sets available</p>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        {% if form.selected_sets.errors %}
+                            <div class="text-danger mt-1">{{ form.selected_sets.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.questions_per_set.id_for_label }}" class="form-label">
+                            <i class="bi bi-list-ol"></i> Questions per Set
+                        </label>
+                        {{ form.questions_per_set }}
+                        {% if form.questions_per_set.errors %}
+                            <div class="text-danger mt-1">{{ form.questions_per_set.errors.0 }}</div>
+                        {% endif %}
+                        <small class="form-text text-muted">
+                            Number of questions to randomly select from each chosen set
+                        </small>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'create_exam_basic' %}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Back
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            Next <i class="bi bi-arrow-right"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Add visual feedback for selected sets
+        document.querySelectorAll('.set-checkbox').forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                const setItem = this.closest('.set-item');
+                if (this.checked) {
+                    setItem.classList.add('selected');
+                } else {
+                    setItem.classList.remove('selected');
+                }
+            });
+        });
+    </script>
+</body>
+</html> 

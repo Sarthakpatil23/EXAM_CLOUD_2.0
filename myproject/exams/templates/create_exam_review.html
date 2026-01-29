@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Exam - Select Questions</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+        }
+        .card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        .card-header {
+            background: linear-gradient(135deg, #4361ee, #3a56d4);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .card-header h2 {
+            margin: 0;
+            font-weight: 600;
+            font-size: 24px;
+        }
+        .card-header p {
+            margin: 10px 0 0 0;
+            opacity: 0.9;
+            font-size: 16px;
+        }
+        .two-pane {
+            display: flex;
+            gap: 30px;
+            padding: 40px;
+        }
+        .pane {
+            flex: 1;
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+        }
+        .pane-title {
+            font-weight: 600;
+            color: #4361ee;
+            margin-bottom: 15px;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .question-list {
+            flex: 1;
+            overflow-y: auto;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            background: white;
+            padding: 10px;
+        }
+        .question-item {
+            background: #f4f7ff;
+            border: 1px solid #e3e8ee;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            transition: box-shadow 0.2s;
+            cursor: grab;
+        }
+        .question-item.selected {
+            background: #e3f2fd;
+            border-color: #2196f3;
+        }
+        .question-meta {
+            font-size: 13px;
+            color: #666;
+            display: flex;
+            gap: 15px;
+        }
+        .question-actions {
+            display: flex;
+            gap: 10px;
+        }
+        .btn-select, .btn-remove {
+            background: linear-gradient(135deg, #4361ee, #3a56d4);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 16px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-select:hover, .btn-remove:hover {
+            background: #3a56d4;
+        }
+        .summary {
+            margin-top: 20px;
+            background: #e3f2fd;
+            border: 1px solid #2196f3;
+            border-radius: 10px;
+            padding: 18px 20px;
+            font-size: 16px;
+            color: #1976d2;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .save-btn {
+            margin-top: 30px;
+            width: 100%;
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 14px 0;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .save-btn:disabled {
+            background: #b2dfdb;
+            color: #fff;
+            cursor: not-allowed;
+        }
+        @media (max-width: 900px) {
+            .two-pane { flex-direction: column; padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="card-header">
+                <h2><i class="bi bi-check-circle"></i> Select Questions for Exam</h2>
+                <p>Step 3: Choose and arrange questions for your exam</p>
+            </div>
+            <form method="post" id="exam-form">
+                {% csrf_token %}
+                <div class="two-pane">
+                    <!-- Left Pane: Available Questions -->
+                    <div class="pane" id="left-pane">
+                        <div class="pane-title"><i class="bi bi-list-ul"></i> Available Questions</div>
+                        <div class="question-list" id="available-questions">
+                            {% for q in available_questions %}
+                                <div class="question-item" data-id="{{ q.id }}" data-marks="{{ q.marks|default:1 }}" draggable="false">
+                                    <div><strong>Q{{ q.id }}:</strong> {{ q.question_text|truncatechars:120 }}</div>
+                                    <div class="question-meta">
+                                        <span><i class="bi bi-tag"></i> Topic: {{ q.section|default:'N/A' }}</span>
+                                        <span><i class="bi bi-bar-chart"></i> Difficulty: {{ q.difficulty|default:'N/A' }}</span>
+                                        <span><i class="bi bi-award"></i> Marks: <span class="q-marks">{{ q.marks|default:1 }}</span></span>
+                                    </div>
+                                    <div class="question-actions">
+                                        <button type="button" class="btn-select">Select</button>
+                                    </div>
+                                </div>
+                            {% empty %}
+                                <div class="text-muted">No available questions in the selected sets.</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <!-- Right Pane: Selected Questions -->
+                    <div class="pane" id="right-pane">
+                        <div class="pane-title"><i class="bi bi-check2-square"></i> Selected Questions</div>
+                        <div class="question-list" id="selected-questions">
+                            <!-- Dynamically filled -->
+                        </div>
+                        <div class="summary" id="summary">
+                            <span>Total Questions: <span id="total-questions">0</span></span>
+                            <span>Total Marks: <span id="total-marks">0</span></span>
+                        </div>
+                        <button type="submit" class="save-btn" id="save-btn" disabled>Save Exam</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script>
+        // Helper to get question data from a DOM element
+        function getQuestionData(el) {
+            return {
+                id: el.getAttribute('data-id'),
+                text: el.querySelector('strong').innerText + ' ' + el.childNodes[1].textContent.trim(),
+                topic: el.querySelector('.question-meta span:nth-child(1)').innerText,
+                difficulty: el.querySelector('.question-meta span:nth-child(2)').innerText,
+                marks: parseInt(el.getAttribute('data-marks')) || 1,
+                html: el.outerHTML
+            };
+        }
+
+        const availablePane = document.getElementById('available-questions');
+        const selectedPane = document.getElementById('selected-questions');
+        const totalQuestionsEl = document.getElementById('total-questions');
+        const totalMarksEl = document.getElementById('total-marks');
+        const saveBtn = document.getElementById('save-btn');
+        const maxQuestions = {{ max_questions|default:100 }};
+
+        // Store selected questions as an array of {id, html, marks}
+        let selectedQuestions = [];
+
+        // Add select button logic
+        availablePane.addEventListener('click', function(e) {
+            if (e.target.classList.contains('btn-select')) {
+                const item = e.target.closest('.question-item');
+                const qid = item.getAttribute('data-id');
+                if (selectedQuestions.find(q => q.id === qid)) return;
+                if (selectedQuestions.length >= maxQuestions) return;
+                // Clone and add to selected
+                const clone = item.cloneNode(true);
+                clone.querySelector('.btn-select').remove();
+                const removeBtn = document.createElement('button');
+                removeBtn.type = 'button';
+                removeBtn.className = 'btn-remove';
+                removeBtn.innerHTML = '<i class="bi bi-x"></i> Remove';
+                clone.querySelector('.question-actions').appendChild(removeBtn);
+                clone.setAttribute('draggable', 'true');
+                selectedPane.appendChild(clone);
+                selectedQuestions.push({
+                    id: qid,
+                    html: clone.outerHTML,
+                    marks: parseInt(clone.getAttribute('data-marks')) || 1
+                });
+                updateSummary();
+                updateSaveBtn();
+            }
+        });
+
+        // Remove button logic
+        selectedPane.addEventListener('click', function(e) {
+            if (e.target.classList.contains('btn-remove') || e.target.closest('.btn-remove')) {
+                const item = e.target.closest('.question-item');
+                const qid = item.getAttribute('data-id');
+                item.remove();
+                selectedQuestions = selectedQuestions.filter(q => q.id !== qid);
+                updateSummary();
+                updateSaveBtn();
+            }
+        });
+
+        // Drag-and-drop reordering
+        let dragSrcEl = null;
+        selectedPane.addEventListener('dragstart', function(e) {
+            if (e.target.classList.contains('question-item')) {
+                dragSrcEl = e.target;
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/html', e.target.outerHTML);
+                setTimeout(() => { e.target.style.display = 'none'; }, 0);
+            }
+        });
+        selectedPane.addEventListener('dragend', function(e) {
+            if (dragSrcEl) dragSrcEl.style.display = '';
+        });
+        selectedPane.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+        });
+        selectedPane.addEventListener('drop', function(e) {
+            e.preventDefault();
+            if (e.target.classList.contains('question-item')) {
+                const dropTarget = e.target;
+                if (dragSrcEl !== dropTarget) {
+                    selectedPane.insertBefore(dragSrcEl, dropTarget.nextSibling);
+                    // Rebuild selectedQuestions array
+                    selectedQuestions = Array.from(selectedPane.querySelectorAll('.question-item')).map(item => ({
+                        id: item.getAttribute('data-id'),
+                        html: item.outerHTML,
+                        marks: parseInt(item.getAttribute('data-marks')) || 1
+                    }));
+                    updateSummary();
+                }
+            }
+        });
+        // Enable drag for selected items
+        selectedPane.addEventListener('mousedown', function(e) {
+            if (e.target.classList.contains('question-item')) {
+                e.target.setAttribute('draggable', 'true');
+            }
+        });
+        // Update summary
+        function updateSummary() {
+            totalQuestionsEl.textContent = selectedQuestions.length;
+            totalMarksEl.textContent = selectedQuestions.reduce((sum, q) => sum + (q.marks || 1), 0);
+        }
+        function updateSaveBtn() {
+            saveBtn.disabled = selectedQuestions.length === 0;
+        }
+        // On submit, add hidden inputs for selected question IDs in order
+        document.getElementById('exam-form').addEventListener('submit', function(e) {
+            // Remove any previous hidden inputs
+            document.querySelectorAll('input[name="selected_questions"]').forEach(el => el.remove());
+            selectedQuestions.forEach(q => {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'selected_questions';
+                input.value = q.id;
+                this.appendChild(input);
+            });
+        });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html> 

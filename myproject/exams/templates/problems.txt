@@ -1,0 +1,692 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Question Checker{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+<link rel="stylesheet" href="{% static 'css/question_checker.css' %}">
+<style>
+    /* Styling for multiple correct answers */
+    .multiple-answers-badge {
+        background-color: #17a2b8;
+        color: white;
+        font-size: 0.8rem;
+        padding: 0.2rem 0.5rem;
+        border-radius: 0.25rem;
+        margin-left: 0.5rem;
+    }
+    
+    .option-item {
+        display: flex;
+        align-items: center;
+        padding: 0.5rem 1rem;
+        margin-bottom: 0.25rem;
+        border-radius: 0.25rem;
+    }
+    
+    .option-correct {
+        background-color: #d1e7dd;
+        border-left: 4px solid #198754;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <!-- Header Section -->
+    <div class="row page-header mb-4">
+        <div class="col">
+            <h2 class="text-primary mb-0">Question Checker Dashboard</h2>
+            <p class="text-muted">Review and approve or reject pending questions</p>
+        </div>
+    </div>
+
+    <!-- Messages Section -->
+    {% if messages %}
+        <div class="row mb-4">
+            <div class="col">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+
+       <!-- Filter by exam Section -->
+       <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">Filter by Exam</h5>
+                    <form method="get" class="d-flex">
+                        <select name="exam_id" class="form-select me-2">
+                            <option value="">All Exams</option>
+                            {% for exam in exams %}
+                                <option value="{{ exam.id }}" {% if selected_exam == exam.id %}selected{% endif %}>
+                                    {{ exam.exam_name }} ({{ exam.set_name }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-funnel"></i> Filter
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 d-flex align-items-center">
+            <div class="ms-md-auto mt-3 mt-md-0">
+                <span class="badge bg-info p-2">
+                    <i class="bi bi-clock"></i> {{ pending_questions.count }} pending questions
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Review Mode Toggle -->
+    {% if pending_questions %}
+    <div class="row mb-4">
+        <div class="col">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">Review Mode</h5>
+                    <div class="btn-group" role="group" aria-label="Review mode selection">
+                        <input type="radio" class="btn-check" name="viewMode" id="tableViewMode" autocomplete="off" checked>
+                        <label class="btn btn-outline-primary" for="tableViewMode">
+                            <i class="bi bi-table me-1"></i> Table View
+                        </label>
+                        
+                        <input type="radio" class="btn-check" name="viewMode" id="singleViewMode" autocomplete="off">
+                        <label class="btn btn-outline-primary" for="singleViewMode">
+                            <i class="bi bi-arrows-fullscreen me-1"></i> Question-by-Question
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Single Question Review View -->
+    <div id="singleQuestionView" class="row mb-4" style="display: none;">
+        <div class="col">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-question-circle me-2"></i>Question Review
+                        <span id="questionCounter" class="ms-2 badge bg-light text-dark">1 / {{ pending_questions.count }}</span>
+                    </h5>
+                    <div>
+                        <span class="badge bg-info me-2" id="questionStatus">Reviewing</span>
+                        <div class="form-check form-switch d-inline-block">
+                            <input class="form-check-input" type="checkbox" id="currentQuestionApproval">
+                            <label class="form-check-label text-white" for="currentQuestionApproval">Approve</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Question Text</label>
+                        <div class="p-3 bg-light rounded" id="currentQuestionText"></div>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6 mb-3">
+                            <div class="option-card" id="option1Card">
+                                <div class="card h-100">
+                                    <div class="card-header d-flex justify-content-between align-items-center">
+                                        <h6 class="mb-0">Option 1</h6>
+                                        <span id="option1Status"></span>
+                                    </div>
+                                    <div class="card-body" id="option1Text"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="option-card" id="option2Card">
+                                <div class="card h-100">
+                                    <div class="card-header d-flex justify-content-between align-items-center">
+                                        <h6 class="mb-0">Option 2</h6>
+                                        <span id="option2Status"></span>
+                                    </div>
+                                    <div class="card-body" id="option2Text"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6 mb-3">
+                            <div class="option-card" id="option3Card">
+                                <div class="card h-100">
+                                    <div class="card-header d-flex justify-content-between align-items-center">
+                                        <h6 class="mb-0">Option 3</h6>
+                                        <span id="option3Status"></span>
+                                    </div>
+                                    <div class="card-body" id="option3Text"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="option-card" id="option4Card">
+                                <div class="card h-100">
+                                    <div class="card-header d-flex justify-content-between align-items-center">
+                                        <h6 class="mb-0">Option 4</h6>
+                                        <span id="option4Status"></span>
+                                    </div>
+                                    <div class="card-body" id="option4Text"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6 class="card-subtitle mb-2 text-muted">Exam Details</h6>
+                                    <p class="mb-1"><strong>Exam:</strong> <span id="currentExamName"></span></p>
+                                    <p class="mb-0"><strong>Set:</strong> <span id="currentSetName"></span></p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6 class="card-subtitle mb-2 text-muted">Answer Details</h6>
+                                    <p class="mb-1"><strong>Correct Answer(s):</strong> <span id="currentCorrectAnswers"></span></p>
+                                    <p id="multipleAnswersInfo" class="mb-0 text-info" style="display: none;">
+                                        <i class="bi bi-info-circle"></i>
+                                        This question has multiple correct answers
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer d-flex justify-content-between">
+                    <button type="button" class="btn btn-outline-secondary" id="prevQuestion" disabled>
+                        <i class="bi bi-arrow-left me-1"></i> Previous
+                    </button>
+                    <div class="d-flex">
+                        <button type="button" class="btn btn-danger me-2" id="rejectQuestion">
+                            <i class="bi bi-x-circle me-1"></i> Reject
+                        </button>
+                        <button type="button" class="btn btn-success me-2" id="approveQuestion">
+                            <i class="bi bi-check-circle me-1"></i> Approve
+                        </button>
+                        <button type="button" class="btn btn-primary" id="nextQuestion">
+                            Next <i class="bi bi-arrow-right ms-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- No pending questions notice -->
+    <!-- No pending questions notice -->
+    {% if not pending_questions %}
+        <div class="row">
+            <div class="col">
+                <div class="card shadow-sm">
+                    <div class="card-body text-center py-5">
+                        <i class="bi bi-clipboard-check" style="font-size: 3rem; color: #6c757d;"></i>
+                        <h4 class="text-muted mt-3">No pending questions available for review</h4>
+                        <p>All questions have been reviewed or no questions have been submitted yet.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <!-- Questions Table Section -->
+        <form method="post" action="{% url 'question_checker' %}">
+            {% csrf_token %}
+            <div class="row mb-4">
+                <div class="col">
+                    <div class="card shadow">
+                        <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">
+                                <i class="bi bi-list-check me-2"></i>Review Questions
+                            </h5>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="selectAll">
+                                <label class="form-check-label" for="selectAll">Select All</label>
+                            </div>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover table-striped mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th style="width: 50px" class="text-center">Approve</th>
+                                            <th style="width: 50px">#</th>
+                                            <th>Question</th>
+                                            <th>Exam</th>
+                                            <th>Set</th>
+                                            <th style="width: 120px" class="text-center">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for question in pending_questions %}
+                                            <tr>
+                                                <td class="text-center">
+                                                    <input class="form-check-input question-checkbox" type="checkbox" 
+                                                        name="approved_questions" value="{{ question.id }}" 
+                                                        id="question{{ question.id }}">
+                                                </td>
+                                                <td>{{ forloop.counter }}</td>
+                                                <td>
+                                                    <span class="status-indicator status-pending" title="Pending review"></span>
+                                                    <span class="question-text">{{ question.question_text|truncatechars:80 }}</span>
+                                                    {% if question.has_multiple_correct_options %}
+                                                        <span class="multiple-answers-badge">
+                                                            <i class="bi bi-check2-all"></i> Multiple Answers
+                                                        </span>
+                                                    {% endif %}
+                                                </td>
+                                                <td>{{ question.exam.exam_name }}</td>
+                                                <td>{{ question.exam.set_name }}</td>
+                                                <td class="text-center">
+                                                    <button type="button" class="btn btn-sm btn-info" 
+                                                        data-bs-toggle="modal" data-bs-target="#questionModal{{ question.id }}">
+                                                        <i class="bi bi-eye me-1"></i> View
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                            
+                                            <!-- Modal for question details -->
+                                            <div class="modal fade" id="questionModal{{ question.id }}" tabindex="-1" 
+                                                aria-labelledby="questionModal{{ question.id }}Label" aria-hidden="true">
+                                                <div class="modal-dialog modal-lg">
+                                                    <div class="modal-content">
+                                                        <div class="modal-header">
+                                                            <h5 class="modal-title" id="questionModal{{ question.id }}Label">
+                                                                <i class="bi bi-question-circle me-2"></i>Question Details
+                                                                {% if question.has_multiple_correct_options %}
+                                                                    <span class="multiple-answers-badge">
+                                                                        <i class="bi bi-check2-all"></i> Multiple Answers
+                                                                    </span>
+                                                                {% endif %}
+                                                            </h5>
+                                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                        </div>
+                                                        <div class="modal-body">
+                                                            <div class="mb-3">
+                                                                <h5 class="mb-3">Question</h5>
+                                                                <div class="p-3 bg-light rounded">{{ question.question_text }}</div>
+                                                            </div>
+                                                            
+                                                            <div class="mb-3">
+                                                                <h5 class="mb-2">Options</h5>
+                                                                {% with correct_options=question.get_correct_options_list %}
+                                                                <div class="list-group">
+                                                                    <div class="list-group-item {% if 1 in correct_options %}list-group-item-success{% endif %}">
+                                                                        <strong>1.</strong> {{ question.option1 }}
+                                                                        {% if 1 in correct_options %}<span class="badge bg-success ms-2">Correct</span>{% endif %}
+                                                                    </div>
+                                                                    <div class="list-group-item {% if 2 in correct_options %}list-group-item-success{% endif %}">
+                                                                        <strong>2.</strong> {{ question.option2 }}
+                                                                        {% if 2 in correct_options %}<span class="badge bg-success ms-2">Correct</span>{% endif %}
+                                                                    </div>
+                                                                    <div class="list-group-item {% if 3 in correct_options %}list-group-item-success{% endif %}">
+                                                                        <strong>3.</strong> {{ question.option3 }}
+                                                                        {% if 3 in correct_options %}<span class="badge bg-success ms-2">Correct</span>{% endif %}
+                                                                    </div>
+                                                                    <div class="list-group-item {% if 4 in correct_options %}list-group-item-success{% endif %}">
+                                                                        <strong>4.</strong> {{ question.option4 }}
+                                                                        {% if 4 in correct_options %}<span class="badge bg-success ms-2">Correct</span>{% endif %}
+                                                                    </div>
+                                                                </div>
+                                                                {% endwith %}
+                                                            </div>
+                                                            
+                                                            <div class="row mt-4">
+                                                                <div class="col-md-6">
+                                                                    <div class="card bg-light">
+                                                                        <div class="card-body">
+                                                                            <h6 class="card-subtitle mb-2 text-muted">Exam Details</h6>
+                                                                            <p class="mb-1"><strong>Exam:</strong> {{ question.exam.exam_name }}</p>
+                                                                            <p class="mb-0"><strong>Set:</strong> {{ question.exam.set_name }}</p>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-md-6 mt-3 mt-md-0">
+                                                                    <div class="card bg-light">
+                                                                        <div class="card-body">
+                                                                            <h6 class="card-subtitle mb-2 text-muted">Answer Details</h6>
+                                                                            <p class="mb-1"><strong>Correct Answer(s):</strong> {{ question.get_correct_options_display }}</p>
+                                                                            {% if question.has_multiple_correct_options %}
+                                                                            <p class="mb-0 text-info">
+                                                                                <i class="bi bi-info-circle"></i>
+                                                                                This question has multiple correct answers
+                                                                            </p>
+                                                                            {% endif %}
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="modal-footer">
+                                                            <div class="form-check form-switch me-auto">
+                                                                <input class="form-check-input modal-question-checkbox" type="checkbox" 
+                                                                    data-question-id="{{ question.id }}"
+                                                                    {% if question.id|stringformat:"i" in request.POST.approved_questions %}checked{% endif %}>
+                                                                <label class="form-check-label">
+                                                                    <i class="bi bi-check-circle me-1"></i> Approve this question
+                                                                </label>
+                                                            </div>
+                                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="row mb-4">
+                <div class="col">
+                    <div class="action-buttons d-flex justify-content-between">
+                        <button type="button" class="btn btn-outline-secondary" id="unselectAll">
+                            <i class="bi bi-x-circle me-1"></i> Unselect All
+                        </button>
+                        <div>
+                            <button type="button" class="btn btn-danger me-2" data-bs-toggle="modal" data-bs-target="#confirmModal">
+                                <i class="bi bi-x me-1"></i> Reject Unselected
+                            </button>
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-check-all me-1"></i> Submit Review
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Confirmation Modal -->
+            <div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="confirmModalLabel">
+                                <i class="bi bi-exclamation-triangle me-2"></i> Confirm Review Submission
+                            </h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p>Are you sure you want to submit your review?</p>
+                            <div class="alert alert-info">
+                                <p class="mb-1"><strong>Selected questions</strong> will be <strong class="text-success">approved</strong>.</p>
+                                <p class="mb-0"><strong>Unselected questions</strong> will be <strong class="text-danger">rejected</strong>.</p>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-primary">Confirm Submission</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    {% endif %}
+</div>
+
+<!-- JavaScript for handling the "Select All" functionality and modal checkboxes -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const selectAllCheckbox = document.getElementById('selectAll');
+        const unselectAllButton = document.getElementById('unselectAll');
+        const questionCheckboxes = document.querySelectorAll('.question-checkbox');
+        const modalQuestionCheckboxes = document.querySelectorAll('.modal-question-checkbox');
+        
+        // View mode elements
+        const tableViewMode = document.getElementById('tableViewMode');
+        const singleViewMode = document.getElementById('singleViewMode');
+        const tableView = document.querySelector('form');
+        const singleQuestionView = document.getElementById('singleQuestionView');
+        
+        // Question-by-question navigation
+        const prevQuestionBtn = document.getElementById('prevQuestion');
+        const nextQuestionBtn = document.getElementById('nextQuestion');
+        const questionCounter = document.getElementById('questionCounter');
+        const questionStatus = document.getElementById('questionStatus');
+        const currentQuestionApproval = document.getElementById('currentQuestionApproval');
+        const singleQuestionContainer = document.getElementById('singleQuestionContainer');
+        
+        let currentQuestionIndex = 0;
+        const questions = [];
+        
+        // Build questions array from the DOM
+        document.querySelectorAll('[id^=questionModal]').forEach(modal => {
+            const id = modal.id.replace('questionModal', '');
+            const checkbox = document.querySelector(`#question${id}`);
+            if (checkbox) {
+                questions.push({
+                    id: id,
+                    content: modal.querySelector('.modal-body').cloneNode(true),
+                    isApproved: checkbox.checked
+                });
+            }
+        });
+        
+        // Function to update the single question view
+        function updateSingleQuestionView() {
+            if (questions.length === 0) return;
+            
+            const question = questions[currentQuestionIndex];
+            
+            // Clear and update content
+            singleQuestionContainer.innerHTML = '';
+            singleQuestionContainer.appendChild(question.content);
+            
+            // Update counter
+            questionCounter.textContent = `${currentQuestionIndex + 1} / ${questions.length}`;
+            
+            // Update approval checkbox
+            currentQuestionApproval.checked = question.isApproved;
+            
+            // Update status badge
+            questionStatus.textContent = question.isApproved ? 'Approved' : 'Not Approved';
+            questionStatus.className = `badge ${question.isApproved ? 'bg-success' : 'bg-secondary'}`;
+            
+            // Update navigation buttons
+            prevQuestionBtn.disabled = currentQuestionIndex === 0;
+            nextQuestionBtn.innerHTML = currentQuestionIndex === questions.length - 1 ? 
+                'Finish <i class="bi bi-check ms-1"></i>' : 
+                'Next <i class="bi bi-arrow-right ms-1"></i>';
+        }
+        
+        if (selectAllCheckbox) {
+            selectAllCheckbox.addEventListener('change', function() {
+                questionCheckboxes.forEach(checkbox => {
+                    checkbox.checked = selectAllCheckbox.checked;
+                });
+                
+                // Update questions array
+                questions.forEach(q => q.isApproved = selectAllCheckbox.checked);
+            });
+        }
+        
+        if (unselectAllButton) {
+            unselectAllButton.addEventListener('click', function() {
+                questionCheckboxes.forEach(checkbox => {
+                    checkbox.checked = false;
+                });
+                if (selectAllCheckbox) {
+                    selectAllCheckbox.checked = false;
+                }
+                
+                // Update questions array
+                questions.forEach(q => q.isApproved = false);
+            });
+        }
+        
+        // Sync checkboxes in table with modals
+        modalQuestionCheckboxes.forEach(modalCheckbox => {
+            modalCheckbox.addEventListener('change', function() {
+                const questionId = this.dataset.questionId;
+                const tableCheckbox = document.querySelector(`#question${questionId}`);
+                if (tableCheckbox) {
+                    tableCheckbox.checked = this.checked;
+                }
+                
+                // Update questions array
+                const question = questions.find(q => q.id === questionId);
+                if (question) {
+                    question.isApproved = this.checked;
+                }
+            });
+        });
+        
+        // Update modal checkboxes when table checkboxes change
+        questionCheckboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                const questionId = this.value;
+                const modalCheckbox = document.querySelector(`.modal-question-checkbox[data-question-id="${questionId}"]`);
+                if (modalCheckbox) {
+                    modalCheckbox.checked = this.checked;
+                }
+                
+                // Update questions array
+                const question = questions.find(q => q.id === questionId);
+                if (question) {
+                    question.isApproved = this.checked;
+                }
+                
+                const allChecked = Array.from(questionCheckboxes).every(cb => cb.checked);
+                const someChecked = Array.from(questionCheckboxes).some(cb => cb.checked);
+                
+                if (selectAllCheckbox) {
+                    selectAllCheckbox.checked = allChecked;
+                    selectAllCheckbox.indeterminate = someChecked && !allChecked;
+                }
+            });
+        });
+        
+        // Question-by-question view controls
+        if (prevQuestionBtn) {
+            prevQuestionBtn.addEventListener('click', function() {
+                if (currentQuestionIndex > 0) {
+                    // Save current question state
+                    questions[currentQuestionIndex].isApproved = currentQuestionApproval.checked;
+                    
+                    // Move to previous question
+                    currentQuestionIndex--;
+                    updateSingleQuestionView();
+                }
+            });
+        }
+        
+        if (nextQuestionBtn) {
+            nextQuestionBtn.addEventListener('click', function() {
+                // Save current question state
+                questions[currentQuestionIndex].isApproved = currentQuestionApproval.checked;
+                
+                // Update the main table checkbox
+                const checkbox = document.querySelector(`#question${questions[currentQuestionIndex].id}`);
+                if (checkbox) {
+                    checkbox.checked = questions[currentQuestionIndex].isApproved;
+                }
+                
+                // Check if we're on the last question
+                if (currentQuestionIndex < questions.length - 1) {
+                    currentQuestionIndex++;
+                    updateSingleQuestionView();
+                } else {
+                    // Return to table view
+                    tableViewMode.checked = true;
+                    tableView.style.display = 'block';
+                    singleQuestionView.style.display = 'none';
+                }
+            });
+        }
+        
+        // Toggle between view modes
+        if (tableViewMode) {
+            tableViewMode.addEventListener('change', function() {
+                if (this.checked) {
+                    tableView.style.display = 'block';
+                    singleQuestionView.style.display = 'none';
+                }
+            });
+        }
+        
+        if (singleViewMode) {
+            singleViewMode.addEventListener('change', function() {
+                if (this.checked) {
+                    tableView.style.display = 'none';
+                    singleQuestionView.style.display = 'block';
+                    currentQuestionIndex = 0;
+                    updateSingleQuestionView();
+                }
+            });
+        }
+        
+        // Current question approval status change
+        if (currentQuestionApproval) {
+            currentQuestionApproval.addEventListener('change', function() {
+                const status = document.getElementById('questionStatus');
+                status.textContent = this.checked ? 'Approved' : 'Not Approved';
+                status.className = `badge ${this.checked ? 'bg-success' : 'bg-secondary'}`;
+                
+                // Update questions array
+                questions[currentQuestionIndex].isApproved = this.checked;
+            });
+        }
+    });
+</script>
+{% endblock %}
+
+
+vuew
+@user_passes_test(is_checker)
+def question_checker_view(request):
+    """View for checkers to review and approve/reject questions"""
+    
+    # Get all pending questions
+    pending_questions = Question.objects.filter(status='pending')
+    
+    # Get exams that have pending questions - fixed query
+    exam_ids = pending_questions.values_list('exam_id', flat=True).distinct()
+    exams = Exam.objects.filter(id__in=exam_ids)
+    
+    context = {
+        'pending_questions': pending_questions,
+        'exams': exams
+    }
+    
+    # If filtering by exam
+    exam_id = request.GET.get('exam_id')
+    if exam_id:
+        pending_questions = pending_questions.filter(exam_id=exam_id)
+        context['pending_questions'] = pending_questions
+        context['selected_exam'] = int(exam_id)
+    
+    if request.method == 'POST':
+        # Get the approved question IDs
+        approved_question_ids = request.POST.getlist('approved_questions')
+        
+        # Update all pending questions
+        for question in pending_questions:
+            if str(question.id) in approved_question_ids:
+                question.status = 'approved'
+            else:
+                question.status = 'rejected'
+            question.checked_by = request.user
+            question.checked_date = datetime.datetime.now()
+            question.save()
+        
+        messages.success(request, f"{len(approved_question_ids)} questions approved, {pending_questions.count() - len(approved_question_ids)} questions rejected.")
+        return redirect('question_checker')
+    
+    return render(request, 'question_checker.html', context)  # Fix the typo in template name

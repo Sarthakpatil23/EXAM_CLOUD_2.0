@@ -1,0 +1,12 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Flutter Run Android",
+			"type": "shell",
+			"command": "flutter run",
+			"isBackground": false,
+			"group": "build"
+		}
+	]
+}

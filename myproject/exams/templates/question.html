@@ -1,0 +1,197 @@
+<!-- filepath: c:\Users\Sarthak\OneDrive\ドキュメント\AssignmentE\myproject\exams\templates\question.html -->
+{% extends 'base.html' %}
+{% load custom_filters %}
+
+{% block title %}Question {{ question_id }}{% endblock %}
+
+{% block content %}
+<div class="question-container">
+    <h2>Section A</h2>
+    <div class="timer">Time Left: <span id="time"></span></div>
+    <button type="button" class="analysis-btn" onclick="showQuestionAnalysis()">Question Analysis</button>
+    <h2>Question {{ question_id }} of {{ total_questions }}</h2>
+    
+    {% if question.has_multiple_correct_options %}
+        <!-- <div class="question-type-badge">Multiple Answers Question</div> -->
+    {% endif %}
+    
+    <form method="post" action="{% url 'question_view' question_id=question_id %}" id="submitForm">
+        {% csrf_token %}
+        <h3>{{ question.question_text }}</h3>
+        
+        <div class="options">
+            {% if question.has_multiple_correct_options %}
+                <!-- Multiple answers format -->
+                {% for field in form %}
+                    {% for option in field %}
+                        <div class="checkbox-option">
+                            {{ option }}
+                        </div>
+                    {% endfor %}
+                {% endfor %}
+            {% else %}
+                <!-- Single answer format -->
+                {% for option in form.fields.option.choices %}
+                    <label class="radio-option">
+                        <input type="radio" name="option" value="{{ option.0 }}" 
+                            {% if option.0|stringformat:"s" == answers|get_item:question_id %}checked{% endif %}>
+                        {{ option.1 }}
+                    </label><br>
+                {% endfor %}
+            {% endif %}
+        </div>
+        
+        <div class="navigation-buttons">
+            <button type="submit" name="previous" class="nav-btn" {% if question_id == 1 %}disabled{% endif %}>Previous</button>
+            <button type="submit" name="mark_as_review" class="nav-btn">Mark as Review</button>
+            {% if question_id == total_questions %}
+                <button type="submit" name="submit" class="nav-btn" onclick="return confirm('Are you sure you want to submit?')">Submit</button>
+            {% else %}
+                <button type="submit" name="next" class="nav-btn">Next</button>
+            {% endif %}
+        </div>
+    </form>
+    
+    <div id="questionAnalysis" style="display:none;">
+        <h3>Question Analysis</h3>
+        <div class="question-status-container">
+            {% for i in 1|to:total_questions %}
+                <div class="question-status {% if i in answers %}answered{% elif i in review %}review{% elif i not in answers and i not in review %}not-attempted{% else %}default{% endif %}">
+                    Q{{ i }}
+                </div>
+            {% endfor %}
+        </div>
+        <div class="status-legend">
+            <div class="legend-item"><span class="legend-color" style="background-color:green;"></span> Answered</div>
+            <div class="legend-item"><span class="legend-color" style="background-color:purple;"></span> Marked for Review</div>
+            <div class="legend-item"><span class="legend-color" style="background-color:red;"></span> Not Attempted</div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .question-type-badge {
+        background-color: #17a2b8;
+        color: white;
+        font-size: 0.8rem;
+        padding: 0.3rem 0.6rem;
+        border-radius: 0.25rem;
+        display: inline-block;
+        margin-bottom: 1rem;
+    }
+    
+    .checkbox-option {
+        margin-bottom: 0.5rem;
+    }
+    
+    .checkbox-option input[type="checkbox"] {
+        margin-right: 0.5rem;
+        width: 18px;
+        height: 18px;
+    }
+    
+    .radio-option {
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+    
+    .radio-option input[type="radio"] {
+        margin-right: 0.5rem;
+        width: 18px;
+        height: 18px;
+    }
+    
+    .navigation-buttons {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 1.5rem;
+    }
+    
+    .question-status-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 1rem;
+    }
+    
+    .status-legend {
+        display: flex;
+        justify-content: center;
+        margin-top: 1rem;
+    }
+    
+    .legend-item {
+        display: flex;
+        align-items: center;
+        margin: 0 10px;
+    }
+    
+    .legend-color {
+        width: 15px;
+        height: 15px;
+        display: inline-block;
+        margin-right: 5px;
+        border: 1px solid #000;
+    }
+    .question-status.answered {
+        background-color: green;
+    }
+
+    .question-status.review {
+        background-color: purple;
+    }
+
+    .question-status.not-attempted {
+        background-color: red;
+    }
+
+    .question-status.default {
+        background-color: white;
+    }
+</style>
+
+<script>
+    function showQuestionAnalysis() {
+        var analysisDiv = document.getElementById("questionAnalysis");
+        if (analysisDiv.style.display === "none") {
+            analysisDiv.style.display = "block";
+        } else {
+            analysisDiv.style.display = "none";
+        }
+    }
+
+    function startTimer(duration, display) {
+        var timer = duration, hours, minutes, seconds;
+        setInterval(function () {
+            hours = parseInt(timer / 3600, 10);
+            minutes = parseInt((timer % 3600) / 60, 10);
+            seconds = parseInt(timer % 60, 10);
+
+            hours = hours < 10 ? "0" + hours : hours;
+            minutes = minutes < 10 ? "0" + minutes : minutes;
+            seconds = seconds < 10 ? "0" + seconds : seconds;
+
+            display.textContent = hours + ":" + minutes + ":" + seconds;
+
+            if (--timer < 0) {
+                document.getElementById("submitForm").submit();
+            }
+        }, 1000);
+    }
+
+    window.onload = function () {
+        var endTime = new Date("{{ end_time }}").getTime();
+        var now = new Date().getTime();
+        var duration = (endTime - now) / 1000;
+        var display = document.querySelector('#time');
+        startTimer(duration, display);
+    };
+
+    function clearSelection() {
+        var options = document.getElementsByName('option');
+        for (var i = 0; i < options.length; i++) {
+            options[i].checked = false;
+        }
+    }
+</script>
+{% endblock %}

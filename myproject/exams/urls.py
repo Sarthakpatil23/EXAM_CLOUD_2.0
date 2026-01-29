@@ -1,0 +1,36 @@
+from django.urls import path
+from .views import (
+    login_view, 
+    rules_view, 
+    set_selection_view, 
+    question_entry_view, 
+    question_view, 
+    successful_view,
+    question_checker_view,
+    submit_exam_view,
+    checker_dashboard_view,
+    exam_creator_dashboard,
+    maker_dashboard,
+    edit_rejected_question,
+    create_exam_basic,
+    create_exam_sets,
+    create_exam_review,
+)
+
+urlpatterns = [
+    path('', login_view, name='login'),
+    path('rules/', rules_view, name='rules'),
+    path('maker-dashboard/', maker_dashboard, name='maker_dashboard'),
+    path('set_selection/', set_selection_view, name='set_selection'),
+    path('question/<int:question_id>/', question_view, name='question_view'),
+    path('question_entry/<int:exam_id>/<int:question_number>/', question_entry_view, name='question_entry'),
+    path('edit-question/<int:question_id>/', edit_rejected_question, name='edit_rejected_question'),
+    path('successful/', successful_view, name='successful_view'),
+    path('question-checker/', question_checker_view, name='question_checker'),
+    path('submit_exam/', submit_exam_view, name='submit_exam'),
+    path('checker-dashboard/', checker_dashboard_view, name='checker_dashboard'),
+    path('exam-creator-dashboard/', exam_creator_dashboard, name='exam_creator_dashboard'),
+    path('create-exam/basic/', create_exam_basic, name='create_exam_basic'),
+    path('create-exam/sets/', create_exam_sets, name='create_exam_sets'),
+    path('create-exam/review/', create_exam_review, name='create_exam_review'),
+]

@@ -1,0 +1,13 @@
+<!-- filepath: c:\Users\Sarthak\OneDrive\ドキュメント\AssignmentE\myproject\exams\templates\result.html -->
+{% extends 'base.html' %}
+
+{% block title %}Result{% endblock %}
+
+{% block content %}
+<div class="result-container">
+    <h2>Exam Results</h2>
+    <div class="score-section">
+        <p><strong>Your Score:</strong> {{ score }}</p>
+    </div>
+</div>
+{% endblock %}

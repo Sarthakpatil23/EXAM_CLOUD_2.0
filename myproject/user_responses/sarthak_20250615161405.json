@@ -1,0 +1,22 @@
+{
+    "user": "sarthak",
+    "exam_id": 21,
+    "submitted_at": "2025-06-15T16:14:05.303135",
+    "questions": [
+        {
+            "question_id": 47,
+            "section": "B",
+            "question_text": "qq",
+            "options": {
+                "1": "1",
+                "2": "2",
+                "3": "4",
+                "4": "5"
+            },
+            "selected_option": "C",
+            "correct_option": 1,
+            "correct_options": "1",
+            "is_reviewed": false
+        }
+    ]
+}

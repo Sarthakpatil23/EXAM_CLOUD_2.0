@@ -1,0 +1,39 @@
+{
+    "user": "unknown_user",
+    "exam_id": 49,
+    "submitted_at": "2025-12-03T11:24:59.846836",
+    "questions": [
+        {
+            "question_id": 34,
+            "section": "B",
+            "question_text": "Questio 1",
+            "options": [
+                "a",
+                "b",
+                "b",
+                "d"
+            ],
+            "selected_option": "D",
+            "correct_option": null,
+            "correct_options": "1",
+            "is_reviewed": false,
+            "is_answered": true
+        },
+        {
+            "question_id": 35,
+            "section": "B",
+            "question_text": "quest",
+            "options": [
+                "q",
+                "w",
+                "e",
+                "t"
+            ],
+            "selected_option": "D",
+            "correct_option": null,
+            "correct_options": "1",
+            "is_reviewed": false,
+            "is_answered": true
+        }
+    ]
+}

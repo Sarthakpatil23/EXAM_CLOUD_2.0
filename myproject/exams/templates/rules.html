@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExamCloud - Rules</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        :root {
+            --primary-color: #00A3E0;
+            --secondary-color: #0056B3;
+            --success-color: #4CAF50;
+            --warning-color: #FF4757;
+            --background-color: #f5f6fa;
+        }
+
+        body {
+            background-color: var(--background-color);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .rules-container {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            max-width: 800px;
+            margin: 0 auto;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .rules-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--primary-color);
+        }
+
+        .rules-header h1 {
+            color: var(--primary-color);
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .rules-header p {
+            color: #666;
+            font-size: 1rem;
+        }
+
+        .rules-content {
+            margin-bottom: 2rem;
+        }
+
+        .rule-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+            transition: transform 0.2s ease;
+        }
+
+        .rule-item:hover {
+            transform: translateX(10px);
+        }
+
+        .rule-number {
+            background: var(--primary-color);
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 1rem;
+            flex-shrink: 0;
+        }
+
+        .rule-text {
+            color: #333;
+            line-height: 1.5;
+        }
+
+        .agreement-section {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-top: 2rem;
+        }
+
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .checkbox-container input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 1rem;
+            cursor: pointer;
+        }
+
+        .checkbox-container label {
+            color: #333;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        .proceed-btn {
+            width: 100%;
+            padding: 1rem;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            opacity: 0.7;
+        }
+
+        .proceed-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        .proceed-btn:not(:disabled) {
+            opacity: 1;
+        }
+
+        .proceed-btn:not(:disabled):hover {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeeba;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .timer-info {
+            text-align: center;
+            margin-top: 1rem;
+            padding: 1rem;
+            background: #e3f2fd;
+            border-radius: 6px;
+            color: var(--primary-color);
+        }
+    </style>
+</head>
+<body>
+    <div class="rules-container">
+        <div class="rules-header">
+            <h1>Exam Rules</h1>
+            <p>Please read and follow these rules carefully</p>
+        </div>
+
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <div class="alert alert-warning">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="rules-content">
+            <div class="rule-item">
+                <div class="rule-number">1</div>
+                <div class="rule-text">You must complete the exam within the allocated time. The timer will start as soon as you begin the exam.</div>
+            </div>
+            <div class="rule-item">
+                <div class="rule-number">2</div>
+                <div class="rule-text">Each question carries equal marks. There is no negative marking for incorrect answers.</div>
+            </div>
+            <div class="rule-item">
+                <div class="rule-number">3</div>
+                <div class="rule-text">You can mark questions for review and return to them later using the question grid.</div>
+            </div>
+            <div class="rule-item">
+                <div class="rule-number">4</div>
+                <div class="rule-text">Do not refresh the page or navigate away during the exam, as this may result in loss of progress.</div>
+            </div>
+            <div class="rule-item">
+                <div class="rule-number">5</div>
+                <div class="rule-text">Ensure you have a stable internet connection before starting the exam.</div>
+            </div>
+        </div>
+
+        <div class="agreement-section">
+            <div class="checkbox-container">
+                <input type="checkbox" id="agree" name="agree" required>
+                <label for="agree">I have read and understood all the rules and agree to follow them during the exam.</label>
+            </div>
+            <button class="proceed-btn" id="proceed-button" disabled>Proceed to Exam</button>
+        </div>
+
+        <div class="timer-info">
+            <p>⏱️ The exam duration is 3 hours. The timer will start when you begin the exam.</p>
+        </div>
+    </div>
+
+    <script>
+        const agreeCheckbox = document.getElementById('agree');
+        const proceedButton = document.getElementById('proceed-button');
+
+        agreeCheckbox.addEventListener('change', function() {
+            proceedButton.disabled = !this.checked;
+        });
+
+        proceedButton.addEventListener('click', function() {
+            // Add a smooth transition before redirecting
+            document.body.style.opacity = '0';
+            setTimeout(() => {
+                window.location.href = "{% url 'question_view' question_id=1 %}";
+            }, 500);
+        });
+
+        // Add animation to rule items when they come into view
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateX(0)';
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.rule-item').forEach(item => {
+            item.style.opacity = '0';
+            item.style.transform = 'translateX(-20px)';
+            item.style.transition = 'all 0.5s ease-out';
+            observer.observe(item);
+        });
+    </script>
+</body>
+</html>

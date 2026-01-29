@@ -1,0 +1,86 @@
+<!-- filepath: c:\Users\Sarthak\OneDrive\ドキュメント\AssignmentE\myproject\exams\templates\question_entry.html -->
+{% extends 'base.html' %}
+{% load custom_filters %}
+
+{% block title %}Question Entry{% endblock %}
+
+{% block content %}
+<div class="question-entry-container">
+    <h2>Enter Question {{ question_number }} of {{ total_questions }} for Exam: {{ exam.exam_name }}</h2>
+    <form method="post" action="{% url 'question_entry' exam_id=exam.id question_number=question_number %}">
+        {% csrf_token %}
+        <div class="question-block">
+            <label for="question">Question:</label>
+            <textarea id="question" name="question" placeholder="Enter Question Text" required>{{ question_data.question }}</textarea>
+            <div class="options">
+                <label for="option1">Option 1:</label>
+                <input type="text" id="option1" name="option1" placeholder="Enter Option 1" value="{{ question_data.option1 }}" required>
+                <label for="option2">Option 2:</label>
+                <input type="text" id="option2" name="option2" placeholder="Enter Option 2" value="{{ question_data.option2 }}" required>
+                <label for="option3">Option 3:</label>
+                <input type="text" id="option3" name="option3" placeholder="Enter Option 3" value="{{ question_data.option3 }}" required>
+                <label for="option4">Option 4:</label>
+                <input type="text" id="option4" name="option4" placeholder="Enter Option 4" value="{{ question_data.option4 }}" required>
+            </div>
+            <label>Correct Option(s): <small>(Select all that apply)</small></label>
+            <div class="checkbox-group">
+                {% with correct_options=question_data.correct_options|default:""|split:"," %}
+                <div class="checkbox-item">
+                    <input type="checkbox" id="correct_option_1" name="correct_options" value="1" {% if "1" in correct_options %}checked{% endif %}>
+                    <label for="correct_option_1">Option 1</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="correct_option_2" name="correct_options" value="2" {% if "2" in correct_options %}checked{% endif %}>
+                    <label for="correct_option_2">Option 2</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="correct_option_3" name="correct_options" value="3" {% if "3" in correct_options %}checked{% endif %}>
+                    <label for="correct_option_3">Option 3</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="correct_option_4" name="correct_options" value="4" {% if "4" in correct_options %}checked{% endif %}>
+                    <label for="correct_option_4">Option 4</label>
+                </div>
+                {% endwith %}
+            </div>
+        </div>
+        <div class="navigation-buttons">
+            {% if question_number > 1 %}
+            <button type="submit" name="previous" class="nav-btn">Previous</button>
+            {% endif %}
+            {% if question_number < total_questions %}
+            <button type="submit" name="next" class="nav-btn">Next</button>
+            {% else %}
+            <button type="submit" name="submit" class="proceed-btn">Submit</button>
+            {% endif %}
+        </div>
+    </form>
+</div>
+
+<style>
+    .checkbox-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-top: 10px;
+    }
+    
+    .checkbox-item {
+        display: flex;
+        align-items: center;
+        margin-right: 20px;
+    }
+    
+    .checkbox-item input[type="checkbox"] {
+        margin-right: 5px;
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+    }
+    
+    .checkbox-item label {
+        cursor: pointer;
+    }
+</style>
+{% endblock %}
+
